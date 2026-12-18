@@ -1,0 +1,44 @@
+name: Initialize Sonar 4.5
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/bootstrap.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  initialize:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify and unpack original source once
+        run: |
+          echo '226aff5c3e4710e377dd3f6de05a75f8b316377f66e3f086853aa34d516290e3  Sonar_AI_Pro_GitHub_Release.zip' | sha256sum -c -
+          if [ ! -e app/build.gradle ]; then
+            unzip -n Sonar_AI_Pro_GitHub_Release.zip -x '.github/*' README.md
+            sed -i 's/Sonar AI Pro 3/Sonar AI Pro 4/' docs/manifest.webmanifest
+            touch docs/.nojekyll
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git add app docs downloads .gitignore build.gradle settings.gradle
+            git commit -m 'Import Android sources and Pages site from verified release'
+            git push origin HEAD:main
+          fi
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+      - run: sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - run: gradle assembleDebug
+      - name: Verify APK and publish test release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp app/build/outputs/apk/debug/app-debug.apk Sonar-AI-Pro-4.5-debug.apk
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify Sonar-AI-Pro-4.5-debug.apk
+          sha256sum *.apk Sonar_AI_Pro* > SHA256SUMS.txt
+          gh release create v4.5-beta --target "$(git rev-parse HEAD)" --prerelease --title 'Sonar AI Pro 4.5 Beta' --notes 'Android 8+ 悬浮窗测试版，调试签名，未经真机验证。网页版请下载 HTML。' Sonar-AI-Pro-4.5-debug.apk Sonar_AI_Pro* SHA256SUMS.txt
