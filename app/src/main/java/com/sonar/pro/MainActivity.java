@@ -1,0 +1,5 @@
+package com.sonar.pro;
+import android.app.*; import android.os.*; import android.content.*; import android.net.Uri; import android.provider.Settings; import android.widget.*;
+public class MainActivity extends Activity {
+ public void onCreate(Bundle b){super.onCreate(b); LinearLayout l=new LinearLayout(this); l.setOrientation(1); l.setPadding(24,32,24,24); TextView t=new TextView(this);t.setText("Sonar AI Pro 4.5\n手动声呐推演 · 离线悬浮窗");t.setTextSize(22);l.addView(t); Button p=new Button(this);p.setText("授权悬浮窗");l.addView(p);p.setOnClickListener(v->startActivity(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,Uri.parse("package:"+getPackageName()))));Button s=new Button(this);s.setText("启动悬浮窗");l.addView(s);s.setOnClickListener(v->{if(!Settings.canDrawOverlays(this)){Toast.makeText(this,"请先授权悬浮窗",0).show();return;}startForegroundService(new Intent(this,OverlayService.class));moveTaskToBack(true);});Button x=new Button(this);x.setText("关闭悬浮窗");l.addView(x);x.setOnClickListener(v->stopService(new Intent(this,OverlayService.class)));setContentView(l); }
+}

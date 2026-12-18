@@ -1,0 +1,4 @@
+plugins { id 'com.android.application' }
+android { namespace 'com.sonar.pro'; compileSdk 35
+ defaultConfig { applicationId 'com.sonar.pro'; minSdk 26; targetSdk 34; versionCode 45; versionName '4.5' }
+}
